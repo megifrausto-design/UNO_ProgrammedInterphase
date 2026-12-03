@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UNO Championship — Live Class Demo</title>
+  <style>
+    :root {
+      --bg-main: #10231e;
+      --bg-panel: #18342c;
+      --bg-card-slot: #132b24;
+      --border: #2a5347;
+      --lime: #d2f546;
+      --text: #f3f7f5;
+      --muted: #9ab2aa;
+      --uno-red: #d72d2d;
+      --uno-blue: #235fc3;
+      --uno-yellow: #eab816;
+      --uno-green: #269652;
+      --uno-wild: #20232a;
+    }
+
+    body.theme-navy {
+      --bg-main: #0f1b2d;
+      --bg-panel: #172842;
+      --bg-card-slot: #122138;
+      --border: #2c466e;
+    }
+
+    body.theme-crimson {
+      --bg-main: #2a1015;
+      --bg-panel: #3e1720;
+      --bg-card-slot: #33121a;
+      --border: #682b39;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top 4-color UNO accent bar */
+    .uno-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 5px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .uno-bar span:nth-child(1) { background: var(--uno-red); }
+    .uno-bar span:nth-child(2) { background: var(--uno-blue); }
+    .uno-bar span:nth-child(3) { background: var(--uno-yellow); }
+    .uno-bar span:nth-child(4) { background: var(--uno-green); }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.6px;
+      color: var(--lime);
+    }
+    .brand small {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-sm {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:active { transform: scale(0.96); }
+    .btn-sm.accent {
+      background: var(--lime);
+      color: #10231e;
+      border-color: var(--lime);
+    }
+
+    /* Opponents strip */
+    .opponents {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 12px 6px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .opp-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .opp-card.active {
+      border-color: var(--lime);
+      box-shadow: 0 0 12px rgba(210, 245, 70, 0.25);
+    }
+    .opp-name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .opp-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .opp-uno {
+      display: inline-block;
+      margin-top: 3px;
+      background: var(--uno-red);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    /* Center Table */
+    .table-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .turn-banner {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .turn-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--lime);
+      letter-spacing: 0.5px;
+    }
+    .turn-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .piles-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin: 6px 0 10px;
+    }
+
+    .pile-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .pile-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+
+    .active-color-pill {
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .btn-uno {
+      background: #2b4a40;
+      color: #fff;
+      border: 1.5px solid #487868;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-uno.ready {
+      background: var(--uno-red);
+      border-color: #ff9c9c;
+      animation: pulse 0.9s infinite;
+    }
+    .btn-catch {
+      background: #c9182b;
+      color: #fff;
+      border: 2px solid #ffd43b;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      cursor: pointer;
+      animation: pulse 0.6s infinite;
+    }
+    .btn-pass {
+      background: #3a4f66;
+      color: #fff;
+      border: 1.5px solid #6b8eb3;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .feedback-bar {
+      width: 100%;
+      max-width: 740px;
+      background: var(--bg-card-slot);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #e6f2ec;
+      text-align: center;
+      margin: 6px auto 0;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .feedback-bar.hint-msg {
+      border-color: #eab816;
+      color: #ffe27a;
+      font-weight: 600;
+    }
+
+    /* Authentic Custom UNO Card */
+    .uno-card {
+      width: 78px;
+      height: 116px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 5px;
+      position: relative;
+      user-select: none;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.42);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      cursor: default;
+    }
+
+    .uno-card-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .uno-card.color-Red .uno-card-inner { background: var(--uno-red); }
+    .uno-card.color-Blue .uno-card-inner { background: var(--uno-blue); }
+    .uno-card.color-Yellow .uno-card-inner { background: var(--uno-yellow); color: #1d1d1d; }
+    .uno-card.color-Green .uno-card-inner { background: var(--uno-green); }
+    .uno-card.color-Wild .uno-card-inner { background: var(--uno-wild); }
+
+    .uno-oval {
+      width: 82%;
+      height: 62%;
+      background: rgba(255,255,255,0.94);
+      border-radius: 50%;
+      transform: rotate(-22deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.18);
+    }
+
+    .uno-center-text {
+      transform: rotate(22deg);
+      font-weight: 900;
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+    .uno-card.color-Red .uno-center-text { color: var(--uno-red); }
+    .uno-card.color-Blue .uno-center-text { color: var(--uno-blue); }
+    .uno-card.color-Yellow .uno-center-text { color: #b88700; }
+    .uno-card.color-Green .uno-center-text { color: var(--uno-green); }
+
+    .wild-wheel {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--uno-red) 0deg 90deg,
+        var(--uno-blue) 90deg 180deg,
+        var(--uno-yellow) 180deg 270deg,
+        var(--uno-green) 270deg 360deg
+      );
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .wild-wheel span {
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    }
+
+    .pip {
+      position: absolute;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+    .uno-card.color-Yellow .pip { color: #222; text-shadow: none; }
+    .pip.tl { top: 4px; left: 6px; }
+    .pip.br { bottom: 4px; right: 6px; }
+
+    /* Card Back (Draw Pile) */
+    .uno-card.back {
+      cursor: pointer;
+    }
+    .uno-card.back .uno-card-inner {
+      background: #14161b;
+    }
+    .uno-card.back .back-oval {
+      width: 84%;
+      height: 56%;
+      background: var(--uno-red);
+      border-radius: 50%;
+      transform: rotate(-22deg);
+      border: 2.5px solid #ffd43b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .uno-card.back .back-oval span {
+      transform: rotate(0deg);
+      color: #ffd43b;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      text-shadow: 1px 2px 0 #14161b;
+    }
+    .deck-count-badge {
+      position: absolute;
+      bottom: 6px;
+      background: rgba(0,0,0,0.75);
+      color: var(--lime);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 99px;
+    }
+
+    /* Playable & Hint glow in player hand */
+    .hand-zone {
+      background: var(--bg-panel);
+      border-top: 1.5px solid var(--border);
+      padding: 10px 12px 14px;
+      width: 100%;
+    }
+    .hand-header {
+      max-width: 780px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hand-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .hand-tools {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-hint {
+      background: #d8a213;
+      color: #161616;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-hint:active { transform: scale(0.96); }
+
+    .hand-cards {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 4px 6px;
+      -webkit-overflow-scrolling: touch;
+      min-height: 138px;
+      align-items: flex-end;
+    }
+
+    .hand-cards .uno-card.playable {
+      cursor: pointer;
+      box-shadow: 0 0 0 2.5px var(--lime), 0 6px 14px rgba(0,0,0,0.45);
+      transform: translateY(-6px);
+    }
+    .hand-cards .uno-card.playable:active {
+      transform: translateY(-12px) scale(1.03);
+    }
+    .hand-cards .uno-card.dimmed {
+      opacity: 0.52;
+    }
+    .hand-cards .uno-card.hinted {
+      box-shadow: 0 0 0 3.5px #ffd43b, 0 0 18px rgba(255, 212, 59, 0.85);
+      transform: translateY(-13px);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      padding: 6px 10px 10px;
+      background: var(--bg-main);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 14, 12, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--lime);
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+    }
+    .modal-box h2 {
+      margin: 0 0 8px;
+      color: var(--lime);
+      font-size: 1.15rem;
+    }
+    .modal-box p {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: #dbe7e2;
+      line-height: 1.4;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .color-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 10px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .color-btn small { font-size: 0.72rem; opacity: 0.9; font-weight: 600; }
+    .color-btn.Red { background: var(--uno-red); }
+    .color-btn.Blue { background: var(--uno-blue); }
+    .color-btn.Yellow { background: var(--uno-yellow); color: #1b1b1b; }
+    .color-btn.Green { background: var(--uno-green); }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .modal-btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .modal-btn.primary { background: var(--lime); color: #10231e; }
+    .modal-btn.danger { background: var(--uno-red); color: #fff; }
+    .modal-btn.secondary { background: rgba(255,255,255,0.12); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="uno-bar"><span></span><span></span><span></span><span></span></div>
+
+  <header>
+    <div class="brand">
+      <h1>UNO CHAMPIONSHIP</h1>
+      <small>Live Mobile Demo &bull; Official Rules &amp; Max-Heap AI</small>
+    </div>
+    <div class="top-actions">
+      <button class="btn-sm" id="btnTheme" title="Switch Theme">Theme</button>
+      <button class="btn-sm" id="btnSound" title="Toggle Sound">Sound: ON</button>
+      <button class="btn-sm accent" id="btnNew">New Game</button>
+    </div>
+  </header>
+
+  <section class="opponents" id="opponentsBar"></section>
+
+  <main class="table-area">
+    <div class="turn-banner">
+      <div class="turn-title" id="turnTitle">YOUR TURN</div>
+      <div class="turn-sub" id="turnSub">Direction: Clockwise (&rarr;)</div>
+    </div>
+
+    <div class="piles-row">
+      <div class="pile-col">
+        <div class="uno-card back" id="drawPileBtn" role="button" aria-label="Draw Card">
+          <div class="uno-card-inner">
+            <div class="back-oval"><span>UNO</span></div>
+            <div class="deck-count-badge" id="deckCount">79 left</div>
+          </div>
+        </div>
+        <div class="pile-label">DRAW PILE (TAP)</div>
+      </div>
+
+      <div class="pile-col">
+        <div id="discardSlot"></div>
+        <div class="active-color-pill" id="activeColorPill">ACTIVE: BLUE</div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-uno" id="btnCallUno">Call UNO!</button>
+      <button class="btn-catch" id="btnCatchUno" style="display:none;">CATCH UNO! (+4)</button>
+      <button class="btn-pass" id="btnPass" style="display:none;">Pass Turn</button>
+    </div>
+
+    <div class="feedback-bar" id="feedbackBar">Welcome! Tap a glowing card to play or tap Draw Pile.</div>
+  </main>
+
+  <section class="hand-zone">
+    <div class="hand-header">
+      <div class="hand-title" id="handSummary">YOUR HAND &mdash; 7 Cards</div>
+      <div class="hand-tools">
+        <button class="btn-sm" id="btnSortColor">Sort Color</button>
+        <button class="btn-sm" id="btnSortValue">Sort Value</button>
+        <button class="btn-hint" id="btnHint">Max-Heap Hint</button>
+      </div>
+    </div>
+    <div class="hand-cards" id="handCards"></div>
+  </section>
+
+  <footer>
+    Companion Mobile Demo for <strong>UNO Championship</strong> (C# Windows Forms Final Project) &mdash; Built with Max-Heap AI, Stacks &amp; Official UNO Rules
+  </footer>
+
+  <!-- Wild Color Picker Modal -->
+  <div class="modal-backdrop" id="wildModal">
+    <div class="modal-box">
+      <h2>Choose Wild Color</h2>
+      <p>Dictionary count of colors currently in your hand:</p>
+      <div class="color-grid" id="wildColorGrid"></div>
+    </div>
+  </div>
+
+  <!-- Wild +4 Challenge Modal -->
+  <div class="modal-backdrop" id="challengeModal">
+    <div class="modal-box">
+      <h2>Wild Draw Four (+4)!</h2>
+      <p id="challengeDesc"></p>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="btnAccept4">Accept (+4)</button>
+        <button class="modal-btn danger" id="btnChallenge4">Challenge!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-backdrop" id="winModal">
+    <div class="modal-box">
+      <h2 id="winTitle">Round Complete!</h2>
+      <p id="winDesc"></p>
+      <div class="modal-actions">
+        <button class="modal-btn primary" id="btnPlayAgain">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CUSTOM BINARY MAX-HEAP (Mirrors C# DataStructures.cs MaxHeap<T>)
+    // =========================================================================
+    class MaxHeap {
+      constructor() { this.items = []; }
+      get count() { return this.items.length; }
+      insert(item) {
+        this.items.push(item);
+        this.heapifyUp(this.items.length - 1);
+      }
+      extractMax() {
+        if (!this.items.length) return null;
+        const max = this.items[0];
+        const last = this.items.pop();
+        if (this.items.length) {
+          this.items[0] = last;
+          this.heapifyDown(0);
+        }
+        return max;
+      }
+      heapifyUp(i) {
+        while (i > 0) {
+          const p = Math.floor((i - 1) / 2);
+          if (this.items[i].score > this.items[p].score) {
+            [this.items[i], this.items[p]] = [this.items[p], this.items[i]];
+            i = p;
+          } else break;
+        }
+      }
+      heapifyDown(i) {
+        const n = this.items.length;
+        while (true) {
+          let l = 2 * i + 1, r = 2 * i + 2, best = i;
+          if (l < n && this.items[l].score > this.items[best].score) best = l;
+          if (r < n && this.items[r].score > this.items[best].score) best = r;
+          if (best !== i) {
+            [this.items[i], this.items[best]] = [this.items[best], this.items[i]];
+            i = best;
+          } else break;
+        }
+      }
+    }
+
+    // =========================================================================
+    // ZERO-DEPENDENCY SYNTHESIZED SOUND EFFECTS (Mirrors SoundEffects.cs)
+    // =========================================================================
+    const SFX = {
+      enabled: true,
+      ctx: null,
+      play(cue) {
+        if (!this.enabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const patterns = {
+            card:    [[520, 0.06]],
+            action:  [[587, 0.07], [784, 0.10]],
+            wild:    [[523, 0.06], [659, 0.06], [784, 0.06], [1046, 0.12]],
+            uno:     [[784, 0.08], [988, 0.08], [1175, 0.16]],
+            penalty: [[330, 0.11], [240, 0.16]],
+            win:     [[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.10], [1318, 0.22]]
+          };
+          const notes = patterns[cue] || patterns.card;
+          let t = this.ctx.currentTime;
+          for (const [freq, dur] of notes) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.14, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur);
+            t += dur + 0.01;
+          }
+        } catch (_) {}
+      }
+    };
+
+    // =========================================================================
+    // UNO CHAMPIONSHIP ENGINE (Official 108-Card Rules)
+    // =========================================================================
+    const COLORS = ['Red', 'Blue', 'Yellow', 'Green'];
+    const COLOR_HEX = { Red: '#d72d2d', Blue: '#235fc3', Yellow: '#ca9300', Green: '#269652' };
+    const VALUE_ORDER = ['0','1','2','3','4','5','6','7','8','9','Skip','Reverse','+2','Wild','Wild +4'];
+
+    let state = null;
+    let aiTimer = null;
+    let pendingWildIndex = null;
+    let hintedIndex = -1;
+    let themeIdx = 0;
+    const THEMES = ['', 'theme-navy', 'theme-crimson'];
+
+    function createDeck() {
+      const cards = [];
+      for (const c of COLORS) {
+        cards.push({ color: c, value: '0' });
+        for (let k = 0; k < 2; k++) {
+          for (let n = 1; n <= 9; n++) cards.push({ color: c, value: String(n) });
+          cards.push({ color: c, value: 'Skip' });
+          cards.push({ color: c, value: 'Reverse' });
+          cards.push({ color: c, value: '+2' });
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        cards.push({ color: 'Wild', value: 'Wild' });
+        cards.push({ color: 'Wild', value: 'Wild +4' });
+      }
+      // Fisher-Yates shuffle
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      return cards; // LIFO Stack (pop from end)
+    }
+
+    function cardPoints(card) {
+      if (card.color === 'Wild') return 50;
+      if (['Skip', 'Reverse', '+2'].includes(card.value)) return 20;
+      return parseInt(card.value, 10) || 0;
+    }
+
+    function shortLabel(val) {
+      if (val === 'Skip') return 'Ø';
+      if (val === 'Reverse') return '⇄';
+      if (val === 'Wild') return 'W';
+      if (val === 'Wild +4') return '+4';
+      return val;
+    }
+
+    function canPlay(card, topDiscard, activeColor) {
+      if (card.color === 'Wild') return true;
+      return card.color === activeColor || card.value === topDiscard.value;
+    }
+
+    function countColors(hand) {
+      const dict = { Red: 0, Blue: 0, Yellow: 0, Green: 0 };
+      for (const c of hand) if (dict[c.color] !== undefined) dict[c.color]++;
+      return dict;
+    }
+
+    function bestColorForHand(hand) {
+      const dict = countColors(hand);
+      return COLORS.reduce((a, b) => dict[b] > dict[a] ? b : a, 'Red');
+    }
+
+    function evaluateBestMove(player, topDiscard, activeColor, nextPlayerCards) {
+      const heap = new MaxHeap();
+      const colorDict = countColors(player.hand);
+      const hasMatchingColor = player.hand.some(c => c.color === activeColor);
+
+      player.hand.forEach((card, idx) => {
+        if (!canPlay(card, topDiscard, activeColor)) return;
+        let score = 20 + cardPoints(card);
+        if (card.color !== 'Wild') {
+          score += colorDict[card.color] * 5;
+          if (card.color === activeColor) score += 8;
+        }
+        if (['Skip', 'Reverse', '+2'].includes(card.value)) {
+          score += nextPlayerCards <= 2 ? 32 : 12;
+        }
+        if (card.value === 'Wild') score -= 10;
+        if (card.value === 'Wild +4') {
+          score += hasMatchingColor ? -30 : (nextPlayerCards <= 2 ? 38 : 6);
+        }
+        heap.insert({ idx, card, score });
+      });
+
+      return heap.extractMax();
+    }
+
+    function drawFromDeck() {
+      if (state.drawStack.length === 0) {
+        if (state.discardStack.length <= 1) return null;
+        const top = state.discardStack.pop();
+        const recycled = state.discardStack.splice(0);
+        for (let i = recycled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [recycled[i], recycled[j]] = [recycled[j], recycled[i]];
+        }
+        state.drawStack = recycled;
+        state.discardStack = [top];
+      }
+      return state.drawStack.pop() || null;
+    }
+
+    function startNewGame() {
+      clearTimeout(aiTimer);
+      hintedIndex = -1;
+      pendingWildIndex = null;
+      closeModals();
+
+      const drawStack = createDeck();
+      const players = [
+        { name: 'You', isHuman: true, hand: [], unoCalled: false, vulnerable: false },
+        { name: 'Maya (AI)', isHuman: false, hand: [], unoCalled: false, vulnerable: false },
+        { name: 'Leo (AI)', isHuman: false, hand: [], unoCalled: false, vulnerable: false },
+        { name: 'Noor (AI)', isHuman: false, hand: [], unoCalled: false, vulnerable: false },
+      ];
+      for (let r = 0; r < 7; r++) {
+        for (const p of players) p.hand.push(drawStack.pop());
+      }
+
+      // First discard (official: reshuffle if Wild +4)
+      let first = drawStack.pop();
+      while (first.value === 'Wild +4') {
+        drawStack.unshift(first);
+        first = drawStack.pop();
+      }
+      const activeColor = first.color === 'Wild' ? COLORS[Math.floor(Math.random() * 4)] : first.color;
+
+      state = {
+        drawStack,
+        discardStack: [first],
+        players,
+        turn: 0,
+        dir: 1,
+        activeColor,
+        drawnCardRef: null,
+        gameOver: false,
+        feedback: `Round started! Top card: ${first.color === 'Wild' ? first.value + ' (' + activeColor + ')' : first.color + ' ' + first.value}. Your turn!`,
+        feedbackHint: false
+      };
+
+      sortPlayerHand('color', false);
+      render();
+    }
+
+    function nextIndex(steps = 1) {
+      const n = state.players.length;
+      return (state.turn + state.dir * steps + n * 4) % n;
+    }
+
+    function setFeedback(msg, isHint = false) {
+      state.feedback = msg;
+      state.feedbackHint = isHint;
+    }
+
+    function checkWin(player) {
+      if (player.hand.length > 0) return false;
+      state.gameOver = true;
+      clearTimeout(aiTimer);
+      let pts = 0;
+      for (const p of state.players) {
+        if (p !== player) {
+          for (const c of p.hand) pts += cardPoints(c);
+        }
+      }
+      SFX.play('win');
+      document.getElementById('winTitle').textContent = player.isHuman ? 'YOU WIN!' : `${player.name} Wins!`;
+      document.getElementById('winDesc').textContent =
+        `${player.name} emptied their hand and earned +${pts} official UNO points from opponents' remaining cards!`;
+      document.getElementById('winModal').classList.add('open');
+      render();
+      return true;
+    }
+
+    function executePlay(playerIdx, cardIdx, chosenWildColor = null) {
+      const player = state.players[playerIdx];
+      const top = state.discardStack[state.discardStack.length - 1];
+      const prevColor = state.activeColor;
+      const card = player.hand[cardIdx];
+      const hadPrevColor = player.hand.some((c, i) => i !== cardIdx && c.color === prevColor);
+
+      player.hand.splice(cardIdx, 1);
+      state.discardStack.push(card);
+      state.drawnCardRef = null;
+      hintedIndex = -1;
+
+      // Clear prior vulnerability for everyone else once a new move is made
+      state.players.forEach(p => { if (p !== player) p.vulnerable = false; });
+
+      // Check UNO call / vulnerability
+      if (player.hand.length === 1) {
+        if (player.isHuman) {
+          if (!player.unoCalled) {
+            player.vulnerable = true;
+            setFeedback('You have 1 card left! Tap "Call UNO!" before getting caught!');
+          } else {
+            SFX.play('uno');
+          }
+        } else {
+          // AI remembers 72% of the time; otherwise player can CATCH UNO! (+4)
+          if (Math.random() < 0.72) {
+            player.unoCalled = true;
+            player.vulnerable = false;
+            SFX.play('uno');
+          } else {
+            player.unoCalled = false;
+            player.vulnerable = true;
+          }
+        }
+      } else {
+        player.unoCalled = false;
+        player.vulnerable = false;
+      }
+
+      if (card.color === 'Wild') {
+        state.activeColor = chosenWildColor || bestColorForHand(player.hand);
+        SFX.play('wild');
+      } else {
+        state.activeColor = card.color;
+        SFX.play(['Skip', 'Reverse', '+2'].includes(card.value) ? 'action' : 'card');
+      }
+
+      if (checkWin(player)) return;
+
+      let steps = 1;
+      let msg = `${player.name} played ${card.color === 'Wild' ? card.value + ' -> ' + state.activeColor : card.color + ' ' + card.value}.`;
+
+      if (card.value === 'Reverse') {
+        state.dir *= -1;
+        msg += ' Direction reversed!';
+      } else if (card.value === 'Skip') {
+        const skipped = state.players[nextIndex(1)];
+        msg += ` ${skipped.name} is skipped!`;
+        steps = 2;
+      } else if (card.value === '+2') {
+        const victim = state.players[nextIndex(1)];
+        for (let k = 0; k < 2; k++) { const d = drawFromDeck(); if (d) victim.hand.push(d); }
+        victim.unoCalled = false;
+        victim.vulnerable = false;
+        SFX.play('penalty');
+        msg += ` ${victim.name} draws 2 and loses their turn!`;
+        steps = 2;
+      } else if (card.value === 'Wild +4') {
+        const victimIdx = nextIndex(1);
+        const victim = state.players[victimIdx];
+        if (victim.isHuman) {
+          // Open interactive Wild +4 Challenge modal for the human student!
+          setFeedback(msg);
+          render();
+          openChallengeModal(player, victim, prevColor, hadPrevColor);
+          return;
+        } else {
+          // AI decides whether to challenge (35% chance)
+          if (Math.random() < 0.35) {
+            if (hadPrevColor) {
+              for (let k = 0; k < 4; k++) { const d = drawFromDeck(); if (d) player.hand.push(d); }
+              msg += ` ${victim.name} CHALLENGED & won! ${player.name} was bluffing (+4)!`;
+              steps = 1;
+            } else {
+              for (let k = 0; k < 6; k++) { const d = drawFromDeck(); if (d) victim.hand.push(d); }
+              msg += ` ${victim.name} CHALLENGED & lost! ${victim.name} draws 6!`;
+              steps = 2;
+            }
+            SFX.play('penalty');
+          } else {
+            for (let k = 0; k < 4; k++) { const d = drawFromDeck(); if (d) victim.hand.push(d); }
+            SFX.play('penalty');
+            msg += ` ${victim.name} draws 4!`;
+            steps = 2;
+          }
+        }
+      }
+
+      if (player.vulnerable && !player.isHuman) {
+        msg += ` ${player.name} forgot UNO! Tap CATCH UNO!`;
+      }
+
+      setFeedback(msg);
+      advanceTurn(steps);
+    }
+
+    function openChallengeModal(offender, victim, prevColor, offenderGuilty) {
+      document.getElementById('challengeDesc').textContent =
+        `${offender.name} played Wild +4 and changed color to ${state.activeColor}. ` +
+        `If they already held a ${prevColor} card, they draw 4. If innocent, you draw 6!`;
+      document.getElementById('challengeModal').classList.add('open');
+
+      document.getElementById('btnAccept4').onclick = () => {
+        closeModals();
+        for (let k = 0; k < 4; k++) { const d = drawFromDeck(); if (d) victim.hand.push(d); }
+        SFX.play('penalty');
+        setFeedback(`You accepted Wild +4 and drew 4 cards. Active color: ${state.activeColor}.`);
+        advanceTurn(2);
+      };
+
+      document.getElementById('btnChallenge4').onclick = () => {
+        closeModals();
+        SFX.play('penalty');
+        if (offenderGuilty) {
+          for (let k = 0; k < 4; k++) { const d = drawFromDeck(); if (d) offender.hand.push(d); }
+          setFeedback(`CHALLENGE WON! ${offender.name} had a ${prevColor} card and drew 4! Your turn!`);
+          advanceTurn(1);
+        } else {
+          for (let k = 0; k < 6; k++) { const d = drawFromDeck(); if (d) victim.hand.push(d); }
+          setFeedback(`CHALLENGE FAILED! ${offender.name} had no ${prevColor} cards. You draw 6!`);
+          advanceTurn(2);
+        }
+      };
+    }
+
+    function advanceTurn(steps = 1) {
+      state.turn = nextIndex(steps);
+      render();
+      if (!state.gameOver && !state.players[state.turn].isHuman) {
+        aiTimer = setTimeout(runAiTurn, 950);
+      }
+    }
+
+    function runAiTurn() {
+      if (state.gameOver) return;
+      const idx = state.turn;
+      const ai = state.players[idx];
+      const top = state.discardStack[state.discardStack.length - 1];
+      const nextCards = state.players[nextIndex(1)].hand.length;
+
+      // Occasionally catch human if human forgot UNO
+      const human = state.players[0];
+      if (human.vulnerable && Math.random() < 0.55) {
+        human.vulnerable = false;
+        for (let k = 0; k < 4; k++) { const d = drawFromDeck(); if (d) human.hand.push(d); }
+        SFX.play('penalty');
+        setFeedback(`${ai.name} caught you forgetting UNO! You drew +4 penalty cards!`);
+        render();
+      }
+
+      const best = evaluateBestMove(ai, top, state.activeColor, nextCards);
+      if (best) {
+        executePlay(idx, best.idx, best.card.color === 'Wild' ? bestColorForHand(ai.hand) : null);
+      } else {
+        const drawn = drawFromDeck();
+        if (drawn) {
+          ai.hand.push(drawn);
+          ai.unoCalled = false;
+          if (canPlay(drawn, top, state.activeColor)) {
+            executePlay(idx, ai.hand.length - 1, drawn.color === 'Wild' ? bestColorForHand(ai.hand) : null);
+            return;
+          }
+        }
+        SFX.play('card');
+        setFeedback(`${ai.name} drew a card and passed.`);
+        advanceTurn(1);
+      }
+    }
+
+    function humanTapCard(cardIdx) {
+      if (state.gameOver || state.turn !== 0) return;
+      const human = state.players[0];
+      const card = human.hand[cardIdx];
+      const top = state.discardStack[state.discardStack.length - 1];
+
+      // Official Reneging rule: after drawing, can only play the drawn card
+      if (state.drawnCardRef && card !== state.drawnCardRef) {
+        setFeedback('Official Reneging Rule: Play only the card you just drew, or tap Pass Turn.');
+        render();
+        return;
+      }
+      if (!canPlay(card, top, state.activeColor)) return;
+
+      if (card.color === 'Wild') {
+        pendingWildIndex = cardIdx;
+        openWildPicker();
+      } else {
+        executePlay(0, cardIdx);
+      }
+    }
+
+    function openWildPicker() {
+      const dict = countColors(state.players[0].hand);
+      const grid = document.getElementById('wildColorGrid');
+      grid.innerHTML = '';
+      for (const c of COLORS) {
+        const btn = document.createElement('button');
+        btn.className = `color-btn ${c}`;
+        btn.innerHTML = `${c}<small>${dict[c]} in hand</small>`;
+        btn.onclick = () => {
+          closeModals();
+          if (pendingWildIndex !== null) {
+            const idx = pendingWildIndex;
+            pendingWildIndex = null;
+            executePlay(0, idx, c);
+          }
+        };
+        grid.appendChild(btn);
+      }
+      document.getElementById('wildModal').classList.add('open');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    }
+
+    function sortPlayerHand(mode, rerender = true) {
+      const hand = state.players[0].hand;
+      if (mode === 'color') {
+        hand.sort((a, b) => {
+          const ca = a.color === 'Wild' ? 9 : COLORS.indexOf(a.color);
+          const cb = b.color === 'Wild' ? 9 : COLORS.indexOf(b.color);
+          if (ca !== cb) return ca - cb;
+          return VALUE_ORDER.indexOf(a.value) - VALUE_ORDER.indexOf(b.value);
+        });
+      } else {
+        hand.sort((a, b) => {
+          const va = VALUE_ORDER.indexOf(a.value);
+          const vb = VALUE_ORDER.indexOf(b.value);
+          if (va !== vb) return va - vb;
+          return a.color.localeCompare(b.color);
+        });
+      }
+      hintedIndex = -1;
+      if (rerender) render();
+    }
+
+    function createCardEl(card) {
+      const el = document.createElement('div');
+      el.className = `uno-card color-${card.color}`;
+      const pip = shortLabel(card.value);
+      const centerHtml = card.color === 'Wild'
+        ? `<div class="wild-wheel"><span>${card.value === 'Wild +4' ? '+4' : 'WILD'}</span></div>`
+        : `<div class="uno-oval"><div class="uno-center-text">${pip}</div></div>`;
+
+      el.innerHTML = `
+        <div class="uno-card-inner">
+          <span class="pip tl">${pip}</span>
+          ${centerHtml}
+          <span class="pip br">${pip}</span>
+        </div>`;
+      return el;
+    }
+
+    function render() {
+      const top = state.discardStack[state.discardStack.length - 1];
+      const isMyTurn = state.turn === 0 && !state.gameOver;
+
+      // Opponents
+      const oppBar = document.getElementById('opponentsBar');
+      oppBar.innerHTML = '';
+      for (let i = 1; i < state.players.length; i++) {
+        const p = state.players[i];
+        const div = document.createElement('div');
+        div.className = 'opp-card' + (state.turn === i ? ' active' : '');
+        div.innerHTML = `
+          <div class="opp-name">${p.name}</div>
+          <div class="opp-meta">${p.hand.length} ${p.hand.length === 1 ? 'Card' : 'Cards'}</div>
+          ${p.hand.length === 1 ? `<span class="opp-uno">${p.vulnerable ? 'NO UNO!' : 'UNO!'}</span>` : ''}
+        `;
+        oppBar.appendChild(div);
+      }
+
+      // Turn header
+      document.getElementById('turnTitle').textContent = state.gameOver
+        ? 'ROUND OVER'
+        : (isMyTurn ? 'YOUR TURN' : `${state.players[state.turn].name.toUpperCase()}'S TURN`);
+      document.getElementById('turnSub').textContent =
+        `Direction: ${state.dir === 1 ? 'Clockwise (->)' : 'Counter-Clockwise (<-)'}`;
+
+      // Deck & Discard
+      document.getElementById('deckCount').textContent = `${state.drawStack.length} left`;
+      const discardSlot = document.getElementById('discardSlot');
+      discardSlot.innerHTML = '';
+      discardSlot.appendChild(createCardEl(top));
+
+      const pill = document.getElementById('activeColorPill');
+      pill.textContent = `ACTIVE: ${state.activeColor.toUpperCase()}`;
+      pill.style.background = COLOR_HEX[state.activeColor] || '#333';
+
+      // Call UNO / Catch UNO / Pass buttons
+      const human = state.players[0];
+      const btnUno = document.getElementById('btnCallUno');
+      btnUno.classList.toggle('ready', (isMyTurn && human.hand.length === 2) || human.vulnerable);
+      btnUno.textContent = human.unoCalled ? 'UNO Called!' : 'Call UNO!';
+
+      const vulnerableAi = state.players.find(p => !p.isHuman && p.vulnerable);
+      const btnCatch = document.getElementById('btnCatchUno');
+      if (vulnerableAi) {
+        btnCatch.style.display = 'inline-block';
+        btnCatch.textContent = `CATCH ${vulnerableAi.name.split(' ')[0].toUpperCase()}! (+4)`;
+      } else {
+        btnCatch.style.display = 'none';
+      }
+
+      document.getElementById('btnPass').style.display = (isMyTurn && state.drawnCardRef) ? 'inline-block' : 'none';
+
+      // Feedback
+      const fb = document.getElementById('feedbackBar');
+      fb.textContent = state.feedback;
+      fb.classList.toggle('hint-msg', !!state.feedbackHint);
+
+      // Player Hand
+      const handContainer = document.getElementById('handCards');
+      handContainer.innerHTML = '';
+      let playableCount = 0;
+      let handPts = 0;
+
+      human.hand.forEach((card, idx) => {
+        handPts += cardPoints(card);
+        const legal = isMyTurn && canPlay(card, top, state.activeColor) &&
+          (!state.drawnCardRef || state.drawnCardRef === card);
+        if (legal) playableCount++;
+
+        const el = createCardEl(card);
+        if (legal) {
+          el.classList.add('playable');
+          el.onclick = () => humanTapCard(idx);
+        } else if (isMyTurn) {
+          el.classList.add('dimmed');
+        }
+        if (idx === hintedIndex) el.classList.add('hinted');
+        handContainer.appendChild(el);
+      });
+
+      document.getElementById('handSummary').textContent =
+        `YOUR HAND — ${human.hand.length} Cards (${handPts} pts • ${playableCount} playable)`;
+    }
+
+    // =========================================================================
+    // UI EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('drawPileBtn').onclick = () => {
+      if (state.gameOver || state.turn !== 0 || state.drawnCardRef) return;
+      const drawn = drawFromDeck();
+      if (!drawn) return;
+      const human = state.players[0];
+      human.hand.push(drawn);
+      human.unoCalled = false;
+      human.vulnerable = false;
+      hintedIndex = -1;
+      SFX.play('card');
+
+      const top = state.discardStack[state.discardStack.length - 1];
+      if (canPlay(drawn, top, state.activeColor)) {
+        state.drawnCardRef = drawn;
+        setFeedback(`Drew ${drawn.color === 'Wild' ? drawn.value : drawn.color + ' ' + drawn.value} — it's playable! Tap it or Pass Turn.`);
+        render();
+      } else {
+        setFeedback(`Drew ${drawn.color === 'Wild' ? drawn.value : drawn.color + ' ' + drawn.value} (not playable). Passing turn...`);
+        advanceTurn(1);
+      }
+    };
+
+    document.getElementById('btnPass').onclick = () => {
+      if (state.gameOver || state.turn !== 0 || !state.drawnCardRef) return;
+      state.drawnCardRef = null;
+      setFeedback('You passed your turn.');
+      advanceTurn(1);
+    };
+
+    document.getElementById('btnCallUno').onclick = () => {
+      if (state.gameOver) return;
+      const human = state.players[0];
+      if (human.hand.length <= 2) {
+        human.unoCalled = true;
+        human.vulnerable = false;
+        SFX.play('uno');
+        setFeedback('You shouted UNO! Safe from +4 penalties.');
+        render();
+      } else {
+        setFeedback('Call UNO when you are down to 2 cards (or right after reaching 1 card)!');
+        render();
+      }
+    };
+
+    document.getElementById('btnCatchUno').onclick = () => {
+      const target = state.players.find(p => !p.isHuman && p.vulnerable);
+      if (!target) return;
+      target.vulnerable = false;
+      for (let k = 0; k < 4; k++) { const d = drawFromDeck(); if (d) target.hand.push(d); }
+      SFX.play('penalty');
+      setFeedback(`CAUGHT! ${target.name} forgot to shout UNO and drew +4 penalty cards!`);
+      render();
+    };
+
+    document.getElementById('btnHint').onclick = () => {
+      if (state.gameOver || state.turn !== 0) return;
+      const top = state.discardStack[state.discardStack.length - 1];
+      const nextCards = state.players[nextIndex(1)].hand.length;
+      const best = evaluateBestMove(state.players[0], top, state.activeColor, nextCards);
+      if (best && (!state.drawnCardRef || state.players[0].hand[best.idx] === state.drawnCardRef)) {
+        hintedIndex = best.idx;
+        const c = best.card;
+        setFeedback(`Max-Heap Hint (Priority ${best.score}): Play ${c.color === 'Wild' ? c.value : c.color + ' ' + c.value}!`, true);
+      } else {
+        hintedIndex = -1;
+        setFeedback('Max-Heap Hint: No playable card — tap the Draw Pile!', true);
+      }
+      render();
+    };
+
+    document.getElementById('btnSortColor').onclick = () => sortPlayerHand('color');
+    document.getElementById('btnSortValue').onclick = () => sortPlayerHand('value');
+    document.getElementById('btnNew').onclick = startNewGame;
+    document.getElementById('btnPlayAgain').onclick = startNewGame;
+
+    document.getElementById('btnTheme').onclick = () => {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      document.body.className = THEMES[themeIdx];
+    };
+
+    document.getElementById('btnSound').onclick = (e) => {
+      SFX.enabled = !SFX.enabled;
+      e.target.textContent = SFX.enabled ? 'Sound: ON' : 'Sound: OFF';
+    };
+
+    startNewGame();
+  </script>
+</body>
+</html>
